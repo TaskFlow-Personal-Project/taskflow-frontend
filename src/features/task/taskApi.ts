@@ -21,6 +21,18 @@ export const getTasks = async (
     return response.data;
 };
 
+export const getTask = async (
+    workspaceId: number,
+    projectId: number,
+    taskId: number
+): Promise<ApiResponse<TaskResponse>> => {
+    const response = await axiosInstance.get<ApiResponse<TaskResponse>>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}`
+    );
+
+    return response.data;
+};
+
 export const createTask = async (
     workspaceId: number,
     projectId: number,
