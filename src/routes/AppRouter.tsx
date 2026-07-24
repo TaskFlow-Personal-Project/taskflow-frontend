@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import CommentPage from "../pages/CommentPage";
 import DashboardPage from "../pages/DashboardPage";
 import LoginPage from "../pages/LoginPage";
 import ProjectPage from "../pages/ProjectPage";
@@ -40,6 +41,13 @@ function AppRouter() {
             <Route
                 path="/workspaces/:workspaceId/projects/:projectId/tasks"
                 element={accessToken ? <TaskPage /> : <Navigate to="/login" replace />}
+            />
+
+            <Route
+                path="/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/comments"
+                element={
+                    accessToken ? <CommentPage /> : <Navigate to="/login" replace />
+                }
             />
         </Routes>
     );
