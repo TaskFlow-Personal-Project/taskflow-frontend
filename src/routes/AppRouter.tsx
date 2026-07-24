@@ -1,0 +1,25 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import DashboardPage from "../pages/DashboardPage";
+import LoginPage from "../pages/LoginPage";
+import SignupPage from "../pages/SignupPage";
+import { useAuthStore } from "../stores/authStore";
+
+function AppRouter() {
+    const accessToken = useAuthStore((state) => state.accessToken);
+
+    return (
+        <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route
+                path="/dashboard"
+                element={
+                    accessToken ? <DashboardPage /> : <Navigate to="/login" replace />
+                }
+            />
+        </Routes>
+    );
+}
+
+export default AppRouter;
