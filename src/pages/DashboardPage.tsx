@@ -45,24 +45,22 @@ function DashboardPage() {
                             type="button"
                             onClick={() => navigate("/workspaces")}
                         >
-                            <h3 className="text-lg font-bold text-slate-900">
-                                Workspace
-                            </h3>
+                            <h3 className="text-lg font-bold text-slate-900">Workspace</h3>
                             <p className="mt-2 text-sm text-slate-500">
                                 워크스페이스 목록 조회 및 생성을 진행합니다.
                             </p>
                         </button>
 
                         <button
-                            className="rounded-xl border border-slate-200 bg-white p-6 text-left opacity-60"
+                            className="rounded-xl border border-slate-200 bg-white p-6 text-left hover:border-slate-400 hover:shadow"
                             type="button"
-                            disabled
+                            onClick={() => navigate("/notifications")}
                         >
                             <h3 className="text-lg font-bold text-slate-900">
-                                Project
+                                Notification
                             </h3>
                             <p className="mt-2 text-sm text-slate-500">
-                                다음 단계에서 프로젝트 화면을 연결합니다.
+                                배정 및 댓글 알림을 확인합니다.
                             </p>
                         </button>
 
@@ -71,11 +69,9 @@ function DashboardPage() {
                             type="button"
                             disabled
                         >
-                            <h3 className="text-lg font-bold text-slate-900">
-                                Task
-                            </h3>
+                            <h3 className="text-lg font-bold text-slate-900">My Page</h3>
                             <p className="mt-2 text-sm text-slate-500">
-                                프로젝트 이후 태스크 칸반 화면을 구성합니다.
+                                다음 단계에서 사용자 정보를 연결합니다.
                             </p>
                         </button>
                     </div>
