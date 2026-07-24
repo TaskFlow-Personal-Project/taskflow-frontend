@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import PageLayout from "../components/layout/PageLayout";
 import {
     getNotifications,
     readNotification,
 } from "../features/notification/notificationApi";
 import type { NotificationResponse } from "../features/notification/notificationTypes";
-import { useAuthStore } from "../stores/authStore";
 
 function NotificationPage() {
-    const navigate = useNavigate();
-    const clearTokens = useAuthStore((state) => state.clearTokens);
-
     const [notifications, setNotifications] = useState<NotificationResponse[]>(
         []
     );
@@ -40,11 +36,6 @@ function NotificationPage() {
             console.error("알림 읽음 처리 실패:", error);
             alert("알림 읽음 처리에 실패했습니다.");
         }
-    };
-
-    const handleLogout = () => {
-        clearTokens();
-        navigate("/login");
     };
 
     const getNotificationTypeLabel = (type: NotificationResponse["type"]) => {
@@ -79,45 +70,23 @@ function NotificationPage() {
 
     useEffect(() => {
         void fetchNotifications();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
-        <main className="min-h-screen bg-slate-100">
-            <header className="border-b bg-white">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">TaskFlow</h1>
-                        <p className="text-sm text-slate-500">Notification</p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <button
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                            type="button"
-                            onClick={() => navigate("/dashboard")}
-                        >
-                            대시보드
-                        </button>
-
-                        <button
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                            type="button"
-                            onClick={() => navigate("/workspaces")}
-                        >
-                            워크스페이스
-                        </button>
-
-                        <button
-                            className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
-                            type="button"
-                            onClick={handleLogout}
-                        >
-                            로그아웃
-                        </button>
-                    </div>
-                </div>
-            </header>
-
+        <PageLayout
+            subtitle="Notification"
+            actions={[
+                {
+                    label: "대시보드",
+                    path: "/dashboard",
+                },
+                {
+                    label: "워크스페이스",
+                    path: "/workspaces",
+                },
+            ]}
+        >
             <section className="mx-auto max-w-6xl px-6 py-8">
                 <article className="rounded-2xl bg-white p-6 shadow">
                     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -184,7 +153,9 @@ function NotificationPage() {
                                                 </p>
 
                                                 <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
-                                                    <span>Notification #{notification.notificationId}</span>
+                          <span>
+                            Notification #{notification.notificationId}
+                          </span>
                                                     <span>Receiver #{notification.receiverId}</span>
                                                     <span>Task #{notification.taskId}</span>
                                                     <span>{notification.createdAt}</span>
@@ -226,7 +197,7 @@ function NotificationPage() {
                     </div>
                 </article>
             </section>
-        </main>
+        </PageLayout>
     );
 }
 
