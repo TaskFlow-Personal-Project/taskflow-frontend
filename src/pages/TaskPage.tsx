@@ -404,6 +404,18 @@ function TaskPage() {
                           </span>
                                                     <span>Version {task.version}</span>
                                                 </div>
+
+                                                <button
+                                                    className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                                                    type="button"
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/workspaces/${parsedWorkspaceId}/projects/${parsedProjectId}/tasks/${task.taskId}/comments`
+                                                        )
+                                                    }
+                                                >
+                                                    댓글 보기
+                                                </button>
                                             </div>
 
                                             <div className="flex min-w-40 flex-col gap-2">
