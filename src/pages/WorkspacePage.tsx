@@ -193,7 +193,7 @@ function WorkspacePage() {
                                             <button
                                                 className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
                                                 type="button"
-                                                onClick={() => alert("다음 단계에서 프로젝트 화면 연결")}
+                                                onClick={() => navigate(`/workspaces/${workspaceId}/projects`)}
                                             >
                                                 프로젝트 보기
                                             </button>
