@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import DashboardPage from "../pages/DashboardPage";
 import LoginPage from "../pages/LoginPage";
 import SignupPage from "../pages/SignupPage";
+import WorkspacePage from "../pages/WorkspacePage";
 import { useAuthStore } from "../stores/authStore";
 
 function AppRouter() {
@@ -12,10 +13,18 @@ function AppRouter() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+
             <Route
                 path="/dashboard"
                 element={
                     accessToken ? <DashboardPage /> : <Navigate to="/login" replace />
+                }
+            />
+
+            <Route
+                path="/workspaces"
+                element={
+                    accessToken ? <WorkspacePage /> : <Navigate to="/login" replace />
                 }
             />
         </Routes>
