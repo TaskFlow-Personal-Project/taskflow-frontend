@@ -219,7 +219,11 @@ function ProjectPage() {
                                             <button
                                                 className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
                                                 type="button"
-                                                onClick={() => alert("다음 단계에서 태스크 화면 연결")}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/workspaces/${parsedWorkspaceId}/projects/${projectId}/tasks`
+                                                    )
+                                                }
                                             >
                                                 태스크 보기
                                             </button>
