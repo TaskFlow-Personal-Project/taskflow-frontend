@@ -227,6 +227,14 @@ function TaskDetailPage() {
                         </button>
 
                         <button
+                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                            type="button"
+                            onClick={() => navigate("/notifications")}
+                        >
+                            알림
+                        </button>
+
+                        <button
                             className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
                             type="button"
                             onClick={handleLogout}
@@ -409,9 +417,7 @@ function TaskDetailPage() {
 
                 <aside className="flex flex-col gap-6">
                     <article className="rounded-2xl bg-white p-6 shadow">
-                        <h2 className="text-lg font-bold text-slate-900">
-                            파일 업로드
-                        </h2>
+                        <h2 className="text-lg font-bold text-slate-900">파일 업로드</h2>
 
                         <p className="mt-1 text-sm text-slate-500">
                             파일을 1개 또는 여러 개 선택해 업로드할 수 있습니다.

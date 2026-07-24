@@ -10,8 +10,14 @@ export const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use((config) => {
     const accessToken = useAuthStore.getState().accessToken;
+    const requestUrl = config.url ?? "";
 
-    if (accessToken) {
+    const isAuthRequest =
+        requestUrl.includes("/api/auth/login") ||
+        requestUrl.includes("/api/auth/signup") ||
+        requestUrl.includes("/api/auth/reissue");
+
+    if (!isAuthRequest && accessToken) {
         config.headers.Authorization = `Bearer ${accessToken}`;
     }
 
