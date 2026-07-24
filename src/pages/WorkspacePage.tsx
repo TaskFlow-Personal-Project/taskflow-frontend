@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import PageLayout from "../components/layout/PageLayout";
 import {
     createWorkspace,
     getWorkspaces,
 } from "../features/workspace/workspaceApi";
 import type { WorkspaceResponse } from "../features/workspace/workspaceTypes";
-import { useAuthStore } from "../stores/authStore";
 
 function WorkspacePage() {
     const navigate = useNavigate();
-    const clearTokens = useAuthStore((state) => state.clearTokens);
 
     const [workspaces, setWorkspaces] = useState<WorkspaceResponse[]>([]);
     const [name, setName] = useState("");
@@ -59,44 +58,25 @@ function WorkspacePage() {
         }
     };
 
-    const handleLogout = () => {
-        clearTokens();
-        navigate("/login");
-    };
-
     useEffect(() => {
-        fetchWorkspaces();
+        void fetchWorkspaces();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
-        <main className="min-h-screen bg-slate-100">
-            <header className="border-b bg-white">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">TaskFlow</h1>
-                        <p className="text-sm text-slate-500">Workspace</p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <button
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                            type="button"
-                            onClick={() => navigate("/dashboard")}
-                        >
-                            대시보드
-                        </button>
-
-                        <button
-                            className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
-                            type="button"
-                            onClick={handleLogout}
-                        >
-                            로그아웃
-                        </button>
-                    </div>
-                </div>
-            </header>
-
+        <PageLayout
+            subtitle="Workspace"
+            actions={[
+                {
+                    label: "대시보드",
+                    path: "/dashboard",
+                },
+                {
+                    label: "알림",
+                    path: "/notifications",
+                },
+            ]}
+        >
             <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[360px_1fr]">
                 <aside className="rounded-2xl bg-white p-6 shadow">
                     <h2 className="text-lg font-bold text-slate-900">
@@ -193,7 +173,9 @@ function WorkspacePage() {
                                             <button
                                                 className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
                                                 type="button"
-                                                onClick={() => navigate(`/workspaces/${workspaceId}/projects`)}
+                                                onClick={() =>
+                                                    navigate(`/workspaces/${workspaceId}/projects`)
+                                                }
                                             >
                                                 프로젝트 보기
                                             </button>
@@ -205,7 +187,7 @@ function WorkspacePage() {
                     </div>
                 </section>
             </section>
-        </main>
+        </PageLayout>
     );
 }
 
