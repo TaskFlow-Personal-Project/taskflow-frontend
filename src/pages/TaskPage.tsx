@@ -405,17 +405,31 @@ function TaskPage() {
                                                     <span>Version {task.version}</span>
                                                 </div>
 
-                                                <button
-                                                    className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
-                                                    type="button"
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/workspaces/${parsedWorkspaceId}/projects/${parsedProjectId}/tasks/${task.taskId}/comments`
-                                                        )
-                                                    }
-                                                >
-                                                    댓글 보기
-                                                </button>
+                                                <div className="mt-4 flex flex-wrap gap-2">
+                                                    <button
+                                                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                                                        type="button"
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `/workspaces/${parsedWorkspaceId}/projects/${parsedProjectId}/tasks/${task.taskId}/detail`
+                                                            )
+                                                        }
+                                                    >
+                                                        상세 보기
+                                                    </button>
+
+                                                    <button
+                                                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                                                        type="button"
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `/workspaces/${parsedWorkspaceId}/projects/${parsedProjectId}/tasks/${task.taskId}/comments`
+                                                            )
+                                                        }
+                                                    >
+                                                        댓글 보기
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div className="flex min-w-40 flex-col gap-2">

@@ -4,6 +4,7 @@ import DashboardPage from "../pages/DashboardPage";
 import LoginPage from "../pages/LoginPage";
 import ProjectPage from "../pages/ProjectPage";
 import SignupPage from "../pages/SignupPage";
+import TaskDetailPage from "../pages/TaskDetailPage";
 import TaskPage from "../pages/TaskPage";
 import WorkspacePage from "../pages/WorkspacePage";
 import { useAuthStore } from "../stores/authStore";
@@ -41,6 +42,13 @@ function AppRouter() {
             <Route
                 path="/workspaces/:workspaceId/projects/:projectId/tasks"
                 element={accessToken ? <TaskPage /> : <Navigate to="/login" replace />}
+            />
+
+            <Route
+                path="/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/detail"
+                element={
+                    accessToken ? <TaskDetailPage /> : <Navigate to="/login" replace />
+                }
             />
 
             <Route
