@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout";
 import {
     getNotifications,
@@ -7,6 +8,8 @@ import {
 import type { NotificationResponse } from "../features/notification/notificationTypes";
 
 function NotificationPage() {
+    const navigate = useNavigate();
+
     const [notifications, setNotifications] = useState<NotificationResponse[]>(
         []
     );
@@ -36,6 +39,21 @@ function NotificationPage() {
             console.error("알림 읽음 처리 실패:", error);
             alert("알림 읽음 처리에 실패했습니다.");
         }
+    };
+
+    const handleMoveToTaskDetail = (notification: NotificationResponse) => {
+        if (
+            notification.workspaceId === null ||
+            notification.projectId === null ||
+            notification.taskId === null
+        ) {
+            alert("Task 상세 화면으로 이동하는 데 필요한 정보가 없습니다.");
+            return;
+        }
+
+        navigate(
+            `/workspaces/${notification.workspaceId}/projects/${notification.projectId}/tasks/${notification.taskId}/detail`
+        );
     };
 
     const getNotificationTypeLabel = (type: NotificationResponse["type"]) => {
@@ -100,7 +118,9 @@ function NotificationPage() {
                         <button
                             className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
                             type="button"
-                            onClick={fetchNotifications}
+                            onClick={() => {
+                                void fetchNotifications();
+                            }}
                         >
                             새로고침
                         </button>
@@ -157,7 +177,24 @@ function NotificationPage() {
                             Notification #{notification.notificationId}
                           </span>
                                                     <span>Receiver #{notification.receiverId}</span>
-                                                    <span>Task #{notification.taskId}</span>
+                                                    <span>
+                            Workspace{" "}
+                                                        {notification.workspaceId === null
+                                                            ? "없음"
+                                                            : `#${notification.workspaceId}`}
+                          </span>
+                                                    <span>
+                            Project{" "}
+                                                        {notification.projectId === null
+                                                            ? "없음"
+                                                            : `#${notification.projectId}`}
+                          </span>
+                                                    <span>
+                            Task{" "}
+                                                        {notification.taskId === null
+                                                            ? "없음"
+                                                            : `#${notification.taskId}`}
+                          </span>
                                                     <span>{notification.createdAt}</span>
                                                 </div>
                                             </div>
@@ -167,11 +204,11 @@ function NotificationPage() {
                                                     <button
                                                         className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
                                                         type="button"
-                                                        onClick={() =>
-                                                            handleReadNotification(
+                                                        onClick={() => {
+                                                            void handleReadNotification(
                                                                 notification.notificationId
-                                                            )
-                                                        }
+                                                            );
+                                                        }}
                                                     >
                                                         읽음 처리
                                                     </button>
@@ -180,11 +217,7 @@ function NotificationPage() {
                                                 <button
                                                     className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
                                                     type="button"
-                                                    onClick={() =>
-                                                        alert(
-                                                            "알림에서 Task 상세로 이동하려면 workspaceId/projectId가 응답에 필요합니다."
-                                                        )
-                                                    }
+                                                    onClick={() => handleMoveToTaskDetail(notification)}
                                                 >
                                                     태스크 확인
                                                 </button>
