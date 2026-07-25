@@ -1,18 +1,31 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import CommentPage from "../pages/CommentPage";
-import DashboardPage from "../pages/DashboardPage";
 import LoginPage from "../pages/LoginPage";
-import NotificationPage from "../pages/NotificationPage";
-import ProjectPage from "../pages/ProjectPage";
 import SignupPage from "../pages/SignupPage";
-import TaskDetailPage from "../pages/TaskDetailPage";
-import TaskPage from "../pages/TaskPage";
+import DashboardPage from "../pages/DashboardPage";
 import WorkspacePage from "../pages/WorkspacePage";
+import ProjectPage from "../pages/ProjectPage";
+import TaskPage from "../pages/TaskPage";
+import TaskDetailPage from "../pages/TaskDetailPage";
+import CommentPage from "../pages/CommentPage";
+import NotificationPage from "../pages/NotificationPage";
+import MyPage from "../pages/MyPage";
 import { useAuthStore } from "../stores/authStore";
 
-function AppRouter() {
+interface ProtectedRouteProps {
+    children: React.ReactNode;
+}
+
+function ProtectedRoute({ children }: ProtectedRouteProps) {
     const accessToken = useAuthStore((state) => state.accessToken);
 
+    if (!accessToken) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return children;
+}
+
+function AppRouter() {
     return (
         <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
@@ -22,49 +35,76 @@ function AppRouter() {
             <Route
                 path="/dashboard"
                 element={
-                    accessToken ? <DashboardPage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <DashboardPage />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/my-page"
+                element={
+                    <ProtectedRoute>
+                        <MyPage />
+                    </ProtectedRoute>
                 }
             />
 
             <Route
                 path="/workspaces"
                 element={
-                    accessToken ? <WorkspacePage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <WorkspacePage />
+                    </ProtectedRoute>
                 }
             />
 
             <Route
                 path="/workspaces/:workspaceId/projects"
                 element={
-                    accessToken ? <ProjectPage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <ProjectPage />
+                    </ProtectedRoute>
                 }
             />
 
             <Route
                 path="/workspaces/:workspaceId/projects/:projectId/tasks"
-                element={accessToken ? <TaskPage /> : <Navigate to="/login" replace />}
+                element={
+                    <ProtectedRoute>
+                        <TaskPage />
+                    </ProtectedRoute>
+                }
             />
 
             <Route
                 path="/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/detail"
                 element={
-                    accessToken ? <TaskDetailPage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <TaskDetailPage />
+                    </ProtectedRoute>
                 }
             />
 
             <Route
                 path="/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/comments"
                 element={
-                    accessToken ? <CommentPage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <CommentPage />
+                    </ProtectedRoute>
                 }
             />
 
             <Route
                 path="/notifications"
                 element={
-                    accessToken ? <NotificationPage /> : <Navigate to="/login" replace />
+                    <ProtectedRoute>
+                        <NotificationPage />
+                    </ProtectedRoute>
                 }
             />
+
+            <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
     );
 }
