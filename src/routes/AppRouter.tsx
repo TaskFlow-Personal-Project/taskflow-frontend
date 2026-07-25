@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import LoginPage from "../pages/LoginPage";
 import SignupPage from "../pages/SignupPage";
@@ -12,7 +13,7 @@ import MyPage from "../pages/MyPage";
 import { useAuthStore } from "../stores/authStore";
 
 interface ProtectedRouteProps {
-    children: React.ReactNode;
+    children: ReactNode;
 }
 
 function ProtectedRoute({ children }: ProtectedRouteProps) {
