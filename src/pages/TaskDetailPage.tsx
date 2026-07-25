@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout";
 import { useAuthStore } from "../stores/authStore";
-import { getTask } from "../features/task/taskApi";
+import {
+    deleteTask,
+    getTask,
+    updateTask,
+} from "../features/task/taskApi";
 import type { TaskResponse } from "../features/task/taskTypes";
 import {
     getTaskFileDownloadUrl,
@@ -32,6 +37,14 @@ function TaskDetailPage() {
     const [isTaskLoading, setIsTaskLoading] = useState(false);
     const [isFileLoading, setIsFileLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const [editTitle, setEditTitle] = useState("");
+    const [editDescription, setEditDescription] = useState("");
+    const [editAssigneeId, setEditAssigneeId] = useState<number | "">("");
+    const [editDueDate, setEditDueDate] = useState("");
 
     const validateParams = () => {
         if (!parsedWorkspaceId || !parsedProjectId || !parsedTaskId) {
@@ -118,7 +131,89 @@ function TaskDetailPage() {
         return member.name;
     };
 
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleStartEdit = () => {
+        if (!task) {
+            return;
+        }
+
+        setEditTitle(task.title);
+        setEditDescription(task.description);
+        setEditAssigneeId(task.assigneeId ?? "");
+        setEditDueDate(task.dueDate ?? "");
+        setIsEditing(true);
+    };
+
+    const handleCancelEdit = () => {
+        setIsEditing(false);
+        setEditTitle("");
+        setEditDescription("");
+        setEditAssigneeId("");
+        setEditDueDate("");
+    };
+
+    const handleUpdateTask = async () => {
+        if (!validateParams()) {
+            return;
+        }
+
+        if (!editTitle.trim()) {
+            alert("태스크 제목을 입력해주세요.");
+            return;
+        }
+
+        try {
+            setIsUpdating(true);
+
+            const response = await updateTask(
+                parsedWorkspaceId,
+                parsedProjectId,
+                parsedTaskId,
+                {
+                    title: editTitle,
+                    description: editDescription,
+                    assigneeId: editAssigneeId === "" ? null : editAssigneeId,
+                    dueDate: editDueDate || null,
+                }
+            );
+
+            setTask(response.data);
+            setIsEditing(false);
+            alert("태스크가 수정되었습니다.");
+        } catch (error) {
+            console.error("태스크 수정 실패:", error);
+            alert("태스크 수정에 실패했습니다.");
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const handleDeleteTask = async () => {
+        if (!validateParams()) {
+            return;
+        }
+
+        const confirmed = window.confirm("태스크를 삭제하시겠습니까?");
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setIsDeleting(true);
+
+            await deleteTask(parsedWorkspaceId, parsedProjectId, parsedTaskId);
+
+            alert("태스크가 삭제되었습니다.");
+            navigate(`/workspaces/${parsedWorkspaceId}/projects/${parsedProjectId}/tasks`);
+        } catch (error) {
+            console.error("태스크 삭제 실패:", error);
+            alert("태스크 삭제에 실패했습니다.");
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
         const fileList = event.target.files;
 
         if (!fileList) {
@@ -256,17 +351,42 @@ function TaskDetailPage() {
                             </p>
                         </div>
 
-                        <button
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                            type="button"
-                            onClick={() => {
-                                void fetchTask();
-                                void fetchFiles();
-                                void fetchWorkspaceMembers();
-                            }}
-                        >
-                            새로고침
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                                type="button"
+                                onClick={() => {
+                                    void fetchTask();
+                                    void fetchFiles();
+                                    void fetchWorkspaceMembers();
+                                }}
+                            >
+                                새로고침
+                            </button>
+
+                            {!isEditing && task && (
+                                <>
+                                    <button
+                                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                                        type="button"
+                                        onClick={handleStartEdit}
+                                    >
+                                        수정
+                                    </button>
+
+                                    <button
+                                        className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:bg-red-300"
+                                        type="button"
+                                        onClick={() => {
+                                            void handleDeleteTask();
+                                        }}
+                                        disabled={isDeleting}
+                                    >
+                                        {isDeleting ? "삭제 중..." : "삭제"}
+                                    </button>
+                                </>
+                            )}
+                        </div>
                     </div>
 
                     {isTaskLoading ? (
@@ -276,6 +396,91 @@ function TaskDetailPage() {
                     ) : !task ? (
                         <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
                             태스크 정보가 없습니다.
+                        </div>
+                    ) : isEditing ? (
+                        <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5">
+                            <h3 className="text-lg font-bold text-slate-900">태스크 수정</h3>
+
+                            <div className="mt-5 flex flex-col gap-4">
+                                <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                    제목
+                                    <input
+                                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-slate-900"
+                                        type="text"
+                                        value={editTitle}
+                                        onChange={(event) => setEditTitle(event.target.value)}
+                                        placeholder="태스크 제목을 입력하세요."
+                                    />
+                                </label>
+
+                                <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                    설명
+                                    <textarea
+                                        className="min-h-32 resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-slate-900"
+                                        value={editDescription}
+                                        onChange={(event) =>
+                                            setEditDescription(event.target.value)
+                                        }
+                                        placeholder="태스크 설명을 입력하세요."
+                                    />
+                                </label>
+
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                        담당자
+                                        <select
+                                            className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-slate-900"
+                                            value={editAssigneeId}
+                                            onChange={(event) =>
+                                                setEditAssigneeId(
+                                                    event.target.value === ""
+                                                        ? ""
+                                                        : Number(event.target.value)
+                                                )
+                                            }
+                                        >
+                                            <option value="">미지정</option>
+                                            {members.map((member) => (
+                                                <option key={member.userId} value={member.userId}>
+                                                    {member.name} ({member.email})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                        마감일
+                                        <input
+                                            className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-slate-900"
+                                            type="date"
+                                            value={editDueDate}
+                                            onChange={(event) => setEditDueDate(event.target.value)}
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                                        type="button"
+                                        onClick={handleCancelEdit}
+                                        disabled={isUpdating}
+                                    >
+                                        취소
+                                    </button>
+
+                                    <button
+                                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-400"
+                                        type="button"
+                                        onClick={() => {
+                                            void handleUpdateTask();
+                                        }}
+                                        disabled={isUpdating}
+                                    >
+                                        {isUpdating ? "저장 중..." : "저장"}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     ) : (
                         <div className="mt-8">
@@ -317,7 +522,9 @@ function TaskDetailPage() {
                                 </div>
 
                                 <div className="rounded-xl bg-slate-50 p-5">
-                                    <p className="text-sm font-semibold text-slate-500">프로젝트</p>
+                                    <p className="text-sm font-semibold text-slate-500">
+                                        프로젝트
+                                    </p>
                                     <p className="mt-3 text-xl font-bold text-slate-900">
                                         프로젝트 #{task.projectId}
                                     </p>

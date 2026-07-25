@@ -5,6 +5,7 @@ import type {
     TaskResponse,
     TaskSearchParams,
     TaskStatusUpdateRequest,
+    TaskUpdateRequest,
 } from "./taskTypes";
 
 export const getTasks = async (
@@ -46,6 +47,20 @@ export const createTask = async (
     return response.data;
 };
 
+export const updateTask = async (
+    workspaceId: number,
+    projectId: number,
+    taskId: number,
+    request: TaskUpdateRequest
+): Promise<ApiResponse<TaskResponse>> => {
+    const response = await axiosInstance.patch<ApiResponse<TaskResponse>>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}`,
+        request
+    );
+
+    return response.data;
+};
+
 export const updateTaskStatus = async (
     workspaceId: number,
     projectId: number,
@@ -55,6 +70,18 @@ export const updateTaskStatus = async (
     const response = await axiosInstance.patch<ApiResponse<TaskResponse>>(
         `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}/status`,
         request
+    );
+
+    return response.data;
+};
+
+export const deleteTask = async (
+    workspaceId: number,
+    projectId: number,
+    taskId: number
+): Promise<ApiResponse<null>> => {
+    const response = await axiosInstance.delete<ApiResponse<null>>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}`
     );
 
     return response.data;

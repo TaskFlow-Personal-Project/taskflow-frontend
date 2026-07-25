@@ -7,6 +7,13 @@ export interface TaskCreateRequest {
     dueDate: string | null;
 }
 
+export interface TaskUpdateRequest {
+    title: string;
+    description: string;
+    assigneeId: number | null;
+    dueDate: string | null;
+}
+
 export interface TaskStatusUpdateRequest {
     status: TaskStatus;
 }
