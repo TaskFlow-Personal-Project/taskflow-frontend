@@ -6,3 +6,14 @@ export interface UserMeResponse {
     email: string;
     role: UserRole;
 }
+
+export interface UserUpdateRequest {
+    name: string;
+    email: string;
+    currentPassword: string;
+}
+
+export interface PasswordUpdateRequest {
+    currentPassword: string;
+    newPassword: string;
+}
