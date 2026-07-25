@@ -42,13 +42,13 @@ function DashboardPage() {
                         </button>
 
                         <button
-                            className="rounded-xl border border-slate-200 bg-white p-6 text-left opacity-60"
+                            className="rounded-xl border border-slate-200 bg-white p-6 text-left hover:border-slate-400 hover:shadow"
                             type="button"
-                            disabled
+                            onClick={() => navigate("/my-page")}
                         >
                             <h3 className="text-lg font-bold text-slate-900">My Page</h3>
                             <p className="mt-2 text-sm text-slate-500">
-                                다음 단계에서 사용자 정보를 연결합니다.
+                                로그인한 사용자의 이름, 이메일, 권한을 확인합니다.
                             </p>
                         </button>
                     </div>
