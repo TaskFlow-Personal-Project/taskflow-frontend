@@ -8,6 +8,7 @@ import {
 } from "../features/user/userApi";
 import type { UserMeResponse } from "../features/user/userTypes";
 import { useAuthStore } from "../stores/authStore";
+import { getUserRoleLabel } from "../utils/labelFormat";
 
 function MyPage() {
     const navigate = useNavigate();
@@ -145,18 +146,6 @@ function MyPage() {
         }
     };
 
-    const getRoleLabel = (role: UserMeResponse["role"]) => {
-        if (role === "ADMIN") {
-            return "관리자";
-        }
-
-        if (role === "USER") {
-            return "일반 사용자";
-        }
-
-        return role;
-    };
-
     const getRoleClassName = (role: UserMeResponse["role"]) => {
         if (role === "ADMIN") {
             return "bg-purple-100 text-purple-700";
@@ -240,17 +229,17 @@ function MyPage() {
                                             user.role
                                         )}`}
                                     >
-                    {getRoleLabel(user.role)}
+                    {getUserRoleLabel(user.role)}
                   </span>
                                 </div>
 
                                 <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                                     <div className="rounded-xl bg-slate-50 p-5">
                                         <p className="text-sm font-semibold text-slate-500">
-                                            사용자 번호
+                                            회원 번호
                                         </p>
                                         <p className="mt-3 text-xl font-bold text-slate-900">
-                                            User #{user.userId}
+                                            #{user.userId}
                                         </p>
                                     </div>
 
@@ -264,7 +253,7 @@ function MyPage() {
                                     <div className="rounded-xl bg-slate-50 p-5">
                                         <p className="text-sm font-semibold text-slate-500">권한</p>
                                         <p className="mt-3 text-xl font-bold text-slate-900">
-                                            {getRoleLabel(user.role)}
+                                            {getUserRoleLabel(user.role)}
                                         </p>
                                     </div>
                                 </div>

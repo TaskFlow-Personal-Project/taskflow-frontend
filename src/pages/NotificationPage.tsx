@@ -6,6 +6,8 @@ import {
     readNotification,
 } from "../features/notification/notificationApi";
 import type { NotificationResponse } from "../features/notification/notificationTypes";
+import { formatDateTime } from "../utils/dateFormat";
+import { getNotificationTypeLabel } from "../utils/labelFormat";
 
 function NotificationPage() {
     const navigate = useNavigate();
@@ -54,18 +56,6 @@ function NotificationPage() {
         navigate(
             `/workspaces/${notification.workspaceId}/projects/${notification.projectId}/tasks/${notification.taskId}/detail`
         );
-    };
-
-    const getNotificationTypeLabel = (type: NotificationResponse["type"]) => {
-        if (type === "TASK_ASSIGNED") {
-            return "태스크 배정";
-        }
-
-        if (type === "TASK_COMMENTED") {
-            return "댓글 알림";
-        }
-
-        return type;
     };
 
     const getNotificationTypeClassName = (
@@ -173,29 +163,14 @@ function NotificationPage() {
                                                 </p>
 
                                                 <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
-                          <span>
-                            Notification #{notification.notificationId}
-                          </span>
-                                                    <span>Receiver #{notification.receiverId}</span>
+                                                    <span>알림 번호 #{notification.notificationId}</span>
                                                     <span>
-                            Workspace{" "}
-                                                        {notification.workspaceId === null
-                                                            ? "없음"
-                                                            : `#${notification.workspaceId}`}
-                          </span>
-                                                    <span>
-                            Project{" "}
-                                                        {notification.projectId === null
-                                                            ? "없음"
-                                                            : `#${notification.projectId}`}
-                          </span>
-                                                    <span>
-                            Task{" "}
+                            연결된 태스크{" "}
                                                         {notification.taskId === null
                                                             ? "없음"
                                                             : `#${notification.taskId}`}
                           </span>
-                                                    <span>{notification.createdAt}</span>
+                                                    <span>{formatDateTime(notification.createdAt)}</span>
                                                 </div>
                                             </div>
 
