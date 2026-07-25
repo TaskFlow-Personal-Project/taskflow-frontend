@@ -12,6 +12,7 @@ import type {
     ProjectResponse,
     ProjectStatus,
 } from "../features/project/projectTypes";
+import { getProjectStatusLabel } from "../utils/labelFormat";
 
 function ProjectPage() {
     const navigate = useNavigate();
@@ -374,7 +375,7 @@ function ProjectPage() {
                                                                 project.status
                                                             )}`}
                                                         >
-                              {project.status}
+                              {getProjectStatusLabel(project.status)}
                             </span>
                                                     </div>
 
@@ -389,8 +390,8 @@ function ProjectPage() {
                                                                 );
                                                             }}
                                                         >
-                                                            <option value="ACTIVE">ACTIVE</option>
-                                                            <option value="ARCHIVED">ARCHIVED</option>
+                                                            <option value="ACTIVE">진행 중</option>
+                                                            <option value="ARCHIVED">보관됨</option>
                                                         </select>
 
                                                         <button

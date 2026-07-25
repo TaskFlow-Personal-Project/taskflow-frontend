@@ -3,11 +3,7 @@ import type { ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout";
 import { useAuthStore } from "../stores/authStore";
-import {
-    deleteTask,
-    getTask,
-    updateTask,
-} from "../features/task/taskApi";
+import { deleteTask, getTask, updateTask } from "../features/task/taskApi";
 import type { TaskResponse } from "../features/task/taskTypes";
 import {
     getTaskFileDownloadUrl,
@@ -17,6 +13,8 @@ import {
 import type { TaskFileResponse } from "../features/taskFile/taskFileTypes";
 import { getWorkspaceMembers } from "../features/workspace/workspaceMemberApi";
 import type { WorkspaceMemberResponse } from "../features/workspace/workspaceMemberTypes";
+import { formatDate, formatDateTime } from "../utils/dateFormat";
+import { getTaskStatusLabel } from "../utils/labelFormat";
 
 function TaskDetailPage() {
     const navigate = useNavigate();
@@ -418,9 +416,7 @@ function TaskDetailPage() {
                                     <textarea
                                         className="min-h-32 resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-slate-900"
                                         value={editDescription}
-                                        onChange={(event) =>
-                                            setEditDescription(event.target.value)
-                                        }
+                                        onChange={(event) => setEditDescription(event.target.value)}
                                         placeholder="태스크 설명을 입력하세요."
                                     />
                                 </label>
@@ -496,14 +492,14 @@ function TaskDetailPage() {
                                 <div className="rounded-xl bg-slate-50 p-5">
                                     <p className="text-sm font-semibold text-slate-500">상태</p>
                                     <p className="mt-3 text-xl font-bold text-slate-900">
-                                        {task.status}
+                                        {getTaskStatusLabel(task.status)}
                                     </p>
                                 </div>
 
                                 <div className="rounded-xl bg-slate-50 p-5">
                                     <p className="text-sm font-semibold text-slate-500">마감일</p>
                                     <p className="mt-3 text-xl font-bold text-slate-900">
-                                        {task.dueDate || "미지정"}
+                                        {formatDate(task.dueDate)}
                                     </p>
                                 </div>
 
@@ -608,11 +604,11 @@ function TaskDetailPage() {
                                             </p>
 
                                             <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
-                                                <span>File #{file.fileId}</span>
+                                                <span>파일 #{file.fileId}</span>
                                                 <span>{file.contentType}</span>
                                                 <span>{formatFileSize(file.fileSize)}</span>
                                                 <span>업로더 {file.uploaderName}</span>
-                                                <span>{file.createdAt}</span>
+                                                <span>{formatDateTime(file.createdAt)}</span>
                                             </div>
                                         </div>
 

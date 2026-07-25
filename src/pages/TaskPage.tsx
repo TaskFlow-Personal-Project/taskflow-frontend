@@ -6,13 +6,12 @@ import {
     getTasks,
     updateTaskStatus,
 } from "../features/task/taskApi";
-import type {
-    TaskResponse,
-    TaskStatus,
-} from "../features/task/taskTypes";
+import type { TaskResponse, TaskStatus } from "../features/task/taskTypes";
 import { getWorkspaceMembers } from "../features/workspace/workspaceMemberApi";
 import type { WorkspaceMemberResponse } from "../features/workspace/workspaceMemberTypes";
 import type { PageResponse } from "../types/api";
+import { formatDate } from "../utils/dateFormat";
+import { getTaskStatusLabel } from "../utils/labelFormat";
 
 function TaskPage() {
     const navigate = useNavigate();
@@ -294,10 +293,10 @@ function TaskPage() {
                                     setStatusFilter(event.target.value as TaskStatus | "")
                                 }
                             >
-                                <option value="">전체</option>
-                                <option value="TODO">TODO</option>
-                                <option value="IN_PROGRESS">IN_PROGRESS</option>
-                                <option value="DONE">DONE</option>
+                                <option value="">전체 상태</option>
+                                <option value="TODO">할 일</option>
+                                <option value="IN_PROGRESS">진행 중</option>
+                                <option value="DONE">완료</option>
                             </select>
                         </label>
 
@@ -312,7 +311,7 @@ function TaskPage() {
                                     )
                                 }
                             >
-                                <option value="">전체</option>
+                                <option value="">전체 담당자</option>
                                 {members.map((member) => (
                                     <option key={member.userId} value={member.userId}>
                                         {member.name}
@@ -369,11 +368,11 @@ function TaskPage() {
                                   task.status
                               )}`}
                           >
-                            {task.status}
+                            {getTaskStatusLabel(task.status)}
                           </span>
 
                                                     <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                            Task #{task.taskId}
+                            태스크 #{task.taskId}
                           </span>
                                                 </div>
 
@@ -388,7 +387,7 @@ function TaskPage() {
                                                 <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
                                                     <span>담당자 {getMemberName(task.assigneeId)}</span>
                                                     <span>생성자 {getMemberName(task.creatorId)}</span>
-                                                    <span>마감일 {task.dueDate || "미지정"}</span>
+                                                    <span>마감일 {formatDate(task.dueDate)}</span>
                                                 </div>
                                             </div>
 
@@ -403,9 +402,9 @@ function TaskPage() {
                                                         );
                                                     }}
                                                 >
-                                                    <option value="TODO">TODO</option>
-                                                    <option value="IN_PROGRESS">IN_PROGRESS</option>
-                                                    <option value="DONE">DONE</option>
+                                                    <option value="TODO">할 일</option>
+                                                    <option value="IN_PROGRESS">진행 중</option>
+                                                    <option value="DONE">완료</option>
                                                 </select>
 
                                                 <button
