@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import PageLayout from "../components/layout/PageLayout";
 import {
     createWorkspace,
+    deleteWorkspace,
     getWorkspaces,
+    updateWorkspace,
 } from "../features/workspace/workspaceApi";
 import type { WorkspaceResponse } from "../features/workspace/workspaceTypes";
 
@@ -14,8 +16,18 @@ function WorkspacePage() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
 
+    const [editingWorkspaceId, setEditingWorkspaceId] = useState<number | null>(
+        null
+    );
+    const [editingName, setEditingName] = useState("");
+    const [editingDescription, setEditingDescription] = useState("");
+
     const [isLoading, setIsLoading] = useState(false);
     const [isCreating, setIsCreating] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [deletingWorkspaceId, setDeletingWorkspaceId] = useState<number | null>(
+        null
+    );
 
     const fetchWorkspaces = async () => {
         try {
@@ -55,6 +67,76 @@ function WorkspacePage() {
             alert("워크스페이스 생성에 실패했습니다.");
         } finally {
             setIsCreating(false);
+        }
+    };
+
+    const handleStartEdit = (workspace: WorkspaceResponse) => {
+        const workspaceId = workspace.workspaceId ?? workspace.id;
+
+        if (!workspaceId) {
+            alert("워크스페이스 ID가 올바르지 않습니다.");
+            return;
+        }
+
+        setEditingWorkspaceId(workspaceId);
+        setEditingName(workspace.name);
+        setEditingDescription(workspace.description);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingWorkspaceId(null);
+        setEditingName("");
+        setEditingDescription("");
+    };
+
+    const handleUpdateWorkspace = async (workspaceId: number) => {
+        if (!editingName.trim()) {
+            alert("워크스페이스 이름을 입력해주세요.");
+            return;
+        }
+
+        try {
+            setIsUpdating(true);
+
+            await updateWorkspace(workspaceId, {
+                name: editingName,
+                description: editingDescription,
+            });
+
+            handleCancelEdit();
+            await fetchWorkspaces();
+        } catch (error) {
+            console.error("워크스페이스 수정 실패:", error);
+            alert("워크스페이스 수정에 실패했습니다.");
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const handleDeleteWorkspace = async (workspaceId: number) => {
+        const confirmed = window.confirm(
+            "워크스페이스를 삭제하시겠습니까? 하위 프로젝트와 태스크도 함께 영향을 받을 수 있습니다."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setDeletingWorkspaceId(workspaceId);
+
+            await deleteWorkspace(workspaceId);
+
+            if (editingWorkspaceId === workspaceId) {
+                handleCancelEdit();
+            }
+
+            await fetchWorkspaces();
+        } catch (error) {
+            console.error("워크스페이스 삭제 실패:", error);
+            alert("워크스페이스 삭제에 실패했습니다.");
+        } finally {
+            setDeletingWorkspaceId(null);
         }
     };
 
@@ -130,7 +212,9 @@ function WorkspacePage() {
                         <button
                             className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
                             type="button"
-                            onClick={fetchWorkspaces}
+                            onClick={() => {
+                                void fetchWorkspaces();
+                            }}
                         >
                             새로고침
                         </button>
@@ -150,35 +234,117 @@ function WorkspacePage() {
                                 {workspaces.map((workspace) => {
                                     const workspaceId = workspace.workspaceId ?? workspace.id;
 
+                                    if (!workspaceId) {
+                                        return null;
+                                    }
+
+                                    const isEditing = editingWorkspaceId === workspaceId;
+
                                     return (
                                         <article
                                             key={workspaceId}
                                             className="rounded-xl border border-slate-200 p-5 hover:border-slate-400"
                                         >
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div>
-                                                    <h3 className="text-base font-bold text-slate-900">
-                                                        {workspace.name}
-                                                    </h3>
-                                                    <p className="mt-2 line-clamp-2 text-sm text-slate-500">
-                                                        {workspace.description || "설명이 없습니다."}
-                                                    </p>
+                                            {isEditing ? (
+                                                <div className="flex flex-col gap-4">
+                                                    <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                                        이름
+                                                        <input
+                                                            className="rounded-lg border border-slate-300 px-3 py-2 focus:border-slate-900"
+                                                            type="text"
+                                                            value={editingName}
+                                                            onChange={(event) =>
+                                                                setEditingName(event.target.value)
+                                                            }
+                                                        />
+                                                    </label>
+
+                                                    <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                                                        설명
+                                                        <textarea
+                                                            className="min-h-24 resize-none rounded-lg border border-slate-300 px-3 py-2 focus:border-slate-900"
+                                                            value={editingDescription}
+                                                            onChange={(event) =>
+                                                                setEditingDescription(event.target.value)
+                                                            }
+                                                        />
+                                                    </label>
+
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            className="flex-1 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-400"
+                                                            type="button"
+                                                            onClick={() => {
+                                                                void handleUpdateWorkspace(workspaceId);
+                                                            }}
+                                                            disabled={isUpdating}
+                                                        >
+                                                            {isUpdating ? "저장 중..." : "저장"}
+                                                        </button>
+
+                                                        <button
+                                                            className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                                                            type="button"
+                                                            onClick={handleCancelEdit}
+                                                            disabled={isUpdating}
+                                                        >
+                                                            취소
+                                                        </button>
+                                                    </div>
                                                 </div>
+                                            ) : (
+                                                <>
+                                                    <div className="flex items-start justify-between gap-3">
+                                                        <div>
+                                                            <h3 className="text-base font-bold text-slate-900">
+                                                                {workspace.name}
+                                                            </h3>
+                                                            <p className="mt-2 line-clamp-2 text-sm text-slate-500">
+                                                                {workspace.description || "설명이 없습니다."}
+                                                            </p>
+                                                        </div>
 
-                                                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                          #{workspaceId}
-                        </span>
-                                            </div>
+                                                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                              Workspace #{workspaceId}
+                            </span>
+                                                    </div>
 
-                                            <button
-                                                className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
-                                                type="button"
-                                                onClick={() =>
-                                                    navigate(`/workspaces/${workspaceId}/projects`)
-                                                }
-                                            >
-                                                프로젝트 보기
-                                            </button>
+                                                    <div className="mt-5 grid grid-cols-1 gap-2">
+                                                        <button
+                                                            className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                                                            type="button"
+                                                            onClick={() =>
+                                                                navigate(`/workspaces/${workspaceId}/projects`)
+                                                            }
+                                                        >
+                                                            프로젝트 보기
+                                                        </button>
+
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <button
+                                                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                                                                type="button"
+                                                                onClick={() => handleStartEdit(workspace)}
+                                                            >
+                                                                수정
+                                                            </button>
+
+                                                            <button
+                                                                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    void handleDeleteWorkspace(workspaceId);
+                                                                }}
+                                                                disabled={deletingWorkspaceId === workspaceId}
+                                                            >
+                                                                {deletingWorkspaceId === workspaceId
+                                                                    ? "삭제 중..."
+                                                                    : "삭제"}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
                                         </article>
                                     );
                                 })}

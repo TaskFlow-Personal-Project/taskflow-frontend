@@ -5,6 +5,15 @@ export interface ProjectCreateRequest {
     description: string;
 }
 
+export interface ProjectUpdateRequest {
+    name: string;
+    description: string;
+}
+
+export interface ProjectStatusUpdateRequest {
+    status: ProjectStatus;
+}
+
 export interface ProjectResponse {
     projectId?: number;
     id?: number;
